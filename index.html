@@ -771,10 +771,21 @@ function abre() {
 function revelaNome() {
   const nome = dados.para, el = $('nome'), PENTA = [783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
   el.textContent = ''; el.setAttribute('aria-label', nome);
-  const ls = [...nome], passo = Math.max(110, Math.min(200, 1600 / ls.length));
-  ls.forEach((ch, i) => depois(i * passo, () => {
+  const palavras = nome.split(/\s+/).filter(Boolean);
+  const maior = Math.max(...palavras.map(p => [...p].length));
+  const largura = $('cartao').clientWidth - 36;
+  el.style.fontSize = Math.max(26, Math.min(56, W * .125, largura / (maior * .68))) + 'px';
+  const ls = [];
+  palavras.forEach((p, k) => {
+    if (k) el.appendChild(document.createTextNode(' '));
+    const w = document.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap';
+    el.appendChild(w);
+    [...p].forEach(ch => ls.push([w, ch]));
+  });
+  const passo = Math.max(110, Math.min(200, 1600 / ls.length));
+  ls.forEach(([w, ch], i) => depois(i * passo, () => {
     const s = document.createElement('span'); s.className = 'l'; s.setAttribute('aria-hidden', 'true');
-    s.textContent = ch === ' ' ? ' ' : ch; el.appendChild(s);
+    s.textContent = ch; w.appendChild(s);
     if (ac && somLigado) sino(PENTA[i % PENTA.length], ac.currentTime, .12);
     vibra(12);
     depois(260, () => { const [x, y] = centro(s); brilhos(x, y, 12, { vel: [1, 4], tam: [10, 22] }); });
